@@ -25,12 +25,17 @@ from app.tools import find_matches
 app = FastAPI(title="ioot — job matches with reasons")
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
-app.mount("/static", StaticFiles(directory=STATIC), name="static")  # fonts
+app.mount("/static", StaticFiles(directory=STATIC), name="static")  # css and fonts
 
 
 @app.get("/", include_in_schema=False)
-def index():
-    return FileResponse(STATIC / "index.html")
+def landing():
+    return FileResponse(STATIC / "landing.html")
+
+
+@app.get("/try", include_in_schema=False)
+def try_page():
+    return FileResponse(STATIC / "try.html")
 
 
 @app.get("/health")

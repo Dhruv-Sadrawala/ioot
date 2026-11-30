@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try ioot — find your five</title>
+<link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/base.css">
+<style>
+  main { position: relative; isolation: isolate; max-width: 640px; margin: 0 auto; padding: 56px 20px 40px; }
+  .wave-backdrop { inset: -60px -30vw auto; height: 420px; opacity: .4; }
+  .wave-glow { inset: -60px -20vw auto; height: 420px; }
+  h1 { font-size: clamp(34px, 5vw, 44px); font-weight: 600; letter-spacing: -0.035em; line-height: 1.05; margin: 0; }
+  .sub { color: var(--muted); margin: 10px 0 28px; font-size: 16px; }
+
+  /* Composer: one drop zone, one line, optional chips */
+  .composer { background: var(--surface); border: 1px solid var(--sep); border-radius: 24px; padding: 14px; box-shadow: var(--shadow); }
+  .drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    min-height: 168px; padding: 20px; border-radius: 16px; cursor: pointer; text-align: center;
+    border: 1.5px dashed color-mix(in srgb, var(--accent) 35%, transparent); background: var(--accent-soft);
+    transition: background .15s, border-color .15s;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .drop input { display: none; }
+  .drop .icon { width: 52px; height: 52px; border-radius: 999px; display: grid; place-items: center;
+                background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow); }
+  .drop .icon svg { width: 24px; height: 24px; }
+  .drop .title { font-weight: 600; font-size: 16px; }
+  .drop .hint { color: var(--muted); font-size: 13.5px; }
+  .file-chip { display: none; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 8px 6px 14px;
+               background: var(--surface); border: 1px solid var(--sep); font-size: 14px; font-weight: 500; }
+  .file-chip button { width: 24px; height: 24px; border-radius: 999px; border: 0; cursor: pointer; font: inherit;
+                      background: var(--surface-2); color: var(--muted); line-height: 1; }
+  .drop.has-file .title, .drop.has-file .hint { display: none; }
+  .drop.has-file .file-chip { display: inline-flex; }
+
+  .line { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 6px 6px 6px 18px;
+          border-radius: 999px; background: var(--surface-2); border: 1px solid transparent; transition: border-color .15s; }
+  .line:focus-within { border-color: var(--accent); background: var(--surface); }
+  .line input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit;
+                font: inherit; font-size: 16px; padding: 8px 0; }
+  .line input::placeholder { color: var(--muted); }
+  .go { flex: none; width: 44px; height: 44px; border-radius: 999px; border: 0; cursor: pointer;
+        display: grid; place-items: center; background: var(--ink); color: var(--bg); transition: transform .15s, background .15s; }
+  .go:hover { transform: translateY(-1px); }
+  .go:disabled { opacity: .5; cursor: wait; transform: none; }
+  .go.ready { background: var(--accent); color: var(--accent-ink); }
+  .go svg { width: 20px; height: 20px; }
+
+  .extras { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0 4px; }
+  .extra { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+           border: 1px dashed var(--sep); background: transparent; color: var(--muted); font: inherit; font-size: 13.5px; cursor: pointer; }
+  .extra:hover { color: var(--ink); border-color: var(--muted); }
+  .extra.open { border-style: solid; border-color: var(--accent); background: var(--surface); color: var(--ink); padding-right: 4px; }
+  .extra input { display: none; width: 150px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; }
+  .extra.open input { display: block; }
+  .extra.open .plus { display: none; }
+  .extra .lbl { display: none; font-weight: 600; color: var(--accent); }
+  .extra.open .lbl { display: inline; }
+
+  #status { margin: 22px 6px 0; color: var(--muted); min-height: 22px; font-size: 15px; }
+  #status.error { color: var(--danger); }
+  #results .card { margin-top: 14px; }
+  .profile { margin-top: 18px; padding: 22px 24px; }
+  .profile .big { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 2px; }
+  .profile .sub2 { color: rgb(255 255 255 / 0.78); font-size: 15px; }
+  .profile .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .apply { display: inline-flex; align-items: center; height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px;
+           background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .footer { max-width: 640px; }
+</style>
+</head>
+<body>
+<nav class="nav" style="max-width:640px">
+  <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>ioot</a>
+  <a class="nav-link" href="/#how">How it works</a>
+</nav>
+
+<main>
+  <div class="wave-glow" aria-hidden="true"></div>
+  <div class="wave-backdrop" aria-hidden="true"></div>
+  <h1>Find your five.</h1>
+  <p class="sub">Drop your resume, or describe yourself in a line.</p>
+
+  <form id="form" class="composer">
+    <label class="drop" id="drop">
+      <input type="file" id="resume" accept="application/pdf">
+      <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9.5 14.5 12 12l2.5 2.5"/></svg></span>
+      <span class="title">Drop your resume here</span>
+      <span class="hint">PDF, up to 5 MB · or click to choose</span>
+      <span class="file-chip"><span id="file-name"></span><button type="button" id="clear" aria-label="Remove file">×</button></span>
+    </label>
+
+    <div class="line">
+      <input type="text" id="about" maxlength="2000" placeholder="or: fresher, FastAPI and SQL, want backend roles" aria-label="Describe yourself">
+      <button class="go" id="go" type="submit" aria-label="Find my matches">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+
+    <div class="extras">
+      <label class="extra" id="role-chip"><span class="plus">+ Role you want</span><span class="lbl">Role:</span><input type="text" id="role" maxlength="200" placeholder="e.g. backend developer"></label>
+      <label class="extra" id="never-chip"><span class="plus">+ Never show me</span><span class="lbl">Never:</span><input type="text" id="never" maxlength="300" placeholder="e.g. sales, data entry"></label>
+    </div>
+  </form>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="results"></div>
+</main>
+
+<footer class="footer">
+  Jobs from <a href="https://himalayas.app" rel="noopener" target="_blank">Himalayas</a> and
+  <a href="https://remotive.com" rel="noopener" target="_blank">Remotive</a>, refreshed daily.
+  Your resume is read to build a profile and isn't stored.
+</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $("resume"), drop = $("drop"), go = $("go");
+
+  function el(tag, text, cls) {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;   // textContent only: job text comes from the internet
+    if (cls) n.className = cls;
+    return n;
+  }
+  const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : null;
+
+  // Resume: show the chosen file as a chip; the arrow turns blue when there's something to send.
+  function syncReady() {
+    go.classList.toggle("ready", !!fileInput.files[0] || $("about").value.trim().length > 0);
+  }
+  function showFile() {
+    const f = fileInput.files[0];
+    drop.classList.toggle("has-file", !!f);
+    $("file-name").textContent = f ? f.name : "";
+    $("about").placeholder = f ? "anything else? (optional), then press →" : "or: fresher, FastAPI and SQL, want backend roles";
+    syncReady();
+  }
+  fileInput.addEventListener("change", showFile);
+  $("about").addEventListener("input", syncReady);
+  $("clear").addEventListener("click", (ev) => { ev.preventDefault(); fileInput.value = ""; showFile(); });
+  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    if (ev.dataTransfer.files[0]) { fileInput.files = ev.dataTransfer.files; showFile(); }
+  });
+
+  // Optional details stay folded into chips until clicked.
+  [["role-chip", "role"], ["never-chip", "never"]].forEach(([chip, input]) => {
+    $(chip).addEventListener("click", () => { $(chip).classList.add("open"); $(input).focus(); });
+    $(input).addEventListener("blur", () => { if (!$(input).value.trim()) $(chip).classList.remove("open"); });
+  });
+
+  function renderProfile(p) {
+    const box = el("div", undefined, "cobalt profile");
+    const level = p.experience_level.charAt(0).toUpperCase() + p.experience_level.slice(1);
+    box.append(el("div", "What we read from your resume", "kicker"),
+               el("div", `${level} · ${p.years_experience} yrs`, "big"),
+               el("div", `Looking at ${p.target_roles.slice(0, 3).join(", ")}`, "sub2"));
+    const chips = el("div", undefined, "chips");
+    p.skills.slice(0, 8).forEach((s) => chips.append(el("span", s, "chip")));
+    box.append(chips);
+    return box;
+  }
+
+  function renderCard(m) {
+    const card = el("article", undefined, "card");
+    const top = el("div", undefined, "card-top");
+    top.append(el("div", String(m.fit_score), "score" + (m.fit_score < 70 ? " mid" : "")));
+    const head = el("div");
+    head.append(el("h2", m.title), el("div", `${m.company} · ${m.location}`, "meta"));
+    top.append(head);
+    card.append(top, el("h3", "Why it fits"));
+    const reasons = el("ul");
+    m.reasons.forEach((r) => {
+      const li = el("li", r.claim);
+      li.append(el("br"), el("span", `“${r.evidence}”`, "quote"));
+      reasons.append(li);
+    });
+    card.append(reasons);
+    if (m.gaps && m.gaps.length) {
+      card.append(el("h3", "Gaps to know about"));
+      const gaps = el("ul", undefined, "gaps");
+      m.gaps.forEach((g) => gaps.append(el("li", g)));
+      card.append(gaps);
+    }
+    const url = safeUrl(m.apply_url);
+    if (url) {
+      const a = el("a", "View and apply →", "apply");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      card.append(a);
+    }
+    return card;
+  }
+
+  const steps = ["Reading your resume…", "Searching today's jobs by skills and meaning…",
+                 "Ranking the best fits for you…", "Checking every reason against the posting…"];
+
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const status = $("status"), results = $("results");
+    if (!fileInput.files[0] && !$("about").value.trim() && !$("role").value.trim()) {
+      status.className = "error";
+      status.textContent = "Drop a resume or write a line about yourself first.";
+      return;
+    }
+    const body = new FormData();
+    if (fileInput.files[0]) body.append("resume", fileInput.files[0]);
+    body.append("about", $("about").value);
+    body.append("role", $("role").value);
+    body.append("never", $("never").value);
+
+    status.className = "";
+    go.disabled = true;
+    results.replaceChildren(...Array.from({ length: 3 }, () => el("div", undefined, "skeleton")));
+    let i = fileInput.files[0] ? 0 : 1;
+    status.textContent = steps[i];
+    const timer = setInterval(() => { if (i < steps.length - 1) status.textContent = steps[++i]; }, 3500);
+
+    try {
+      const res = await fetch("/api/match", { method: "POST", body });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+      results.replaceChildren();
+      if (data.profile) results.append(renderProfile(data.profile));
+      if (!data.matches.length) {
+        status.textContent = data.warning || "No good matches today. Try a broader role, or fewer 'never' words.";
+      } else {
+        status.textContent = `${data.matches.length} matches, best first.` +
+          (data.removed_by_never ? ` Removed ${data.removed_by_never} that hit your "never" list.` : "");
+        data.matches.forEach((m) => results.append(renderCard(m)));
+      }
+    } catch (err) {
+      results.replaceChildren();
+      status.className = "error";
+      status.textContent = err.message;
+    } finally {
+      clearInterval(timer);
+      go.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
