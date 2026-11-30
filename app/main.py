@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.db import connect
+from app.embeddings import embed_query
 from app.llm import AllProvidersBusy
 from app.resume import extract_profile, pdf_to_text, profile_to_request
 from app.search import Mode, search
@@ -46,7 +47,17 @@ def privacy_page():
 
 
 @app.get("/health")
-def health():
+def health(check_embeddings: bool = False):
+    """?check_embeddings=true also makes one tiny embedding call and reports the
+    provider's own error message (never our settings) if it fails."""
+    embeddings = None
+    if check_embeddings:
+        try:
+            embed_query("health check")
+            embeddings = "ok"
+        except Exception as e:
+            body = getattr(e, "body", None)
+            embeddings = {"error": type(e).__name__, "provider_says": body if isinstance(body, (dict, list, str)) else str(e)[:300]}
     with connect() as conn:
         total, active, embedded = conn.execute(
             """SELECT count(*), count(*) FILTER (WHERE active),
@@ -60,7 +71,10 @@ def health():
         "gemini_key_set": bool(settings.gemini_api_key),
         "groq_key_set": bool(settings.groq_api_key),
     }
-    return {"ok": True, "jobs": total, "active_jobs": active, "embedded_jobs": embedded, "config": config}
+    out = {"ok": True, "jobs": total, "active_jobs": active, "embedded_jobs": embedded, "config": config}
+    if embeddings is not None:
+        out["embeddings"] = embeddings
+    return out
 
 
 @app.get("/jobs/search")
