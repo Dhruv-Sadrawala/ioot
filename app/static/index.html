@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ioot — job matches with reasons</title>
+<meta name="description" content="Upload your resume, get 5 remote jobs that fit you, each with reasons quoted from the posting.">
+<style>
+  :root {
+    --bg: #faf9f7; --surface: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e6e4df;
+    --accent: #2f5bea; --accent-soft: #eef2fe; --good: #1f7a4d; --good-soft: #e9f6ef;
+    --warn: #9a5b00; --warn-soft: #fdf3e2; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214; --surface: #1b1b1f; --text: #ececf1; --muted: #9d9da6; --line: #2c2c33;
+      --accent: #7c9bff; --accent-soft: #1f2640; --good: #5fd39a; --good-soft: #15291f;
+      --warn: #f0b35a; --warn-soft: #2d2414;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 20px 80px; }
+  header h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); margin: 0 0 32px; }
+
+  form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+  .hint { font-weight: 400; color: var(--muted); }
+  .drop {
+    border: 1.5px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center;
+    color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+  .drop strong { color: var(--text); }
+  .drop input { display: none; }
+  .or { text-align: center; color: var(--muted); font-size: 13px; margin: 12px 0; }
+  textarea, input[type=text] {
+    width: 100%; font: inherit; color: inherit; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  textarea:focus, input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  button {
+    margin-top: 20px; width: 100%; font: inherit; font-weight: 600; color: #fff;
+    background: var(--accent); border: 0; border-radius: 10px; padding: 12px; cursor: pointer;
+  }
+  button:disabled { opacity: .6; cursor: wait; }
+
+  #status { margin: 22px 2px 0; color: var(--muted); min-height: 24px; }
+  #status.error { color: var(--warn); }
+  .profile {
+    margin-top: 22px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); font-size: 14px;
+  }
+  .profile b { font-weight: 600; }
+
+  .card {
+    margin-top: 16px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 18px 20px;
+  }
+  .card-top { display: flex; gap: 14px; align-items: flex-start; }
+  .score {
+    flex: none; width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center;
+    font-weight: 700; font-size: 18px; background: var(--good-soft); color: var(--good);
+  }
+  .score.mid { background: var(--warn-soft); color: var(--warn); }
+  .card h2 { font-size: 18px; margin: 0; line-height: 1.3; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 6px; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 4px 0; }
+  .quote { display: block; color: var(--muted); font-style: italic; font-size: 14px; }
+  .gaps li { color: var(--warn); }
+  .apply {
+    display: inline-block; margin-top: 16px; padding: 8px 14px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600; text-decoration: none;
+  }
+  .apply:hover { text-decoration: underline; }
+
+  footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ioot<span>.</span></h1>
+    <p>Five remote jobs that fit you, not five hundred. Every reason is quoted from the posting, and checked.</p>
+  </header>
+
+  <form id="form">
+    <label>Your resume <span class="hint">(PDF, optional)</span></label>
+    <label class="drop" id="drop">
+      <input type="file" id="resume" accept="application/pdf">
+      <span id="drop-text"><strong>Choose a PDF</strong> or drag it here</span>
+    </label>
+
+    <div class="or">or</div>
+
+    <label for="about">Tell us about yourself</label>
+    <textarea id="about" placeholder="e.g. Fresher, built APIs with FastAPI and SQL, want backend roles"></textarea>
+
+    <div class="row">
+      <div>
+        <label for="role">Role you want <span class="hint">(optional)</span></label>
+        <input type="text" id="role" placeholder="e.g. backend developer">
+      </div>
+      <div>
+        <label for="never">Never show me <span class="hint">(optional)</span></label>
+        <input type="text" id="never" placeholder="e.g. sales, data entry">
+      </div>
+    </div>
+
+    <button id="go" type="submit">Find my matches</button>
+  </form>
+
+  <div id="status" role="status" aria-live="polite"></div>
+  <div id="results"></div>
+
+  <footer>
+    Jobs from <a href="https://himalayas.app" rel="noopener" target="_blank">Himalayas</a> and
+    <a href="https://remotive.com" rel="noopener" target="_blank">Remotive</a>, refreshed daily.
+    Your resume is read to build a profile and isn't stored.
+  </footer>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const fileInput = $("resume"), drop = $("drop");
+
+  // Show the chosen file name; support drag and drop.
+  fileInput.addEventListener("change", () => {
+    $("drop-text").textContent = fileInput.files[0] ? fileInput.files[0].name : "Choose a PDF or drag it here";
+  });
+  ["dragenter", "dragover"].forEach((e) => drop.addEventListener(e, (ev) => { ev.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach((e) => drop.addEventListener(e, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    if (ev.dataTransfer.files[0]) { fileInput.files = ev.dataTransfer.files; fileInput.dispatchEvent(new Event("change")); }
+  });
+
+  // Build elements with textContent only: job text comes from the internet,
+  // so it must never be inserted as HTML.
+  function el(tag, text, cls) {
+    const n = document.createElement(tag);
+    if (text !== undefined) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : null;
+
+  function renderProfile(p) {
+    const box = el("div", undefined, "profile");
+    box.append(el("b", "What we read from your resume: "),
+      `${p.experience_level}, ${p.years_experience} yrs · looking at ${p.target_roles.slice(0, 3).join(", ")} · ` +
+      `strongest skills: ${p.skills.slice(0, 6).join(", ")}`);
+    return box;
+  }
+
+  function renderCard(m) {
+    const card = el("article", undefined, "card");
+    const top = el("div", undefined, "card-top");
+    top.append(el("div", String(m.fit_score), "score" + (m.fit_score < 70 ? " mid" : "")));
+    const head = el("div");
+    head.append(el("h2", m.title), el("div", `${m.company} · ${m.location}`, "meta"));
+    top.append(head);
+    card.append(top);
+
+    card.append(el("h3", "Why it fits"));
+    const reasons = el("ul");
+    m.reasons.forEach((r) => {
+      const li = el("li", r.claim);
+      li.append(el("span", `“${r.evidence}”`, "quote"));
+      reasons.append(li);
+    });
+    card.append(reasons);
+
+    if (m.gaps && m.gaps.length) {
+      card.append(el("h3", "Gaps to know about"));
+      const gaps = el("ul", undefined, "gaps");
+      m.gaps.forEach((g) => gaps.append(el("li", g)));
+      card.append(gaps);
+    }
+
+    const url = safeUrl(m.apply_url);
+    if (url) {
+      const a = el("a", "View and apply →", "apply");
+      a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      card.append(a);
+    }
+    return card;
+  }
+
+  // Rotate messages while waiting, so a 10-second wait doesn't feel stuck.
+  const steps = ["Reading your resume…", "Searching today's jobs by skills and meaning…",
+                 "Ranking the best fits for you…", "Checking every reason against the posting…"];
+
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const status = $("status"), results = $("results"), go = $("go");
+    const body = new FormData();
+    if (fileInput.files[0]) body.append("resume", fileInput.files[0]);
+    body.append("about", $("about").value);
+    body.append("role", $("role").value);
+    body.append("never", $("never").value);
+
+    results.replaceChildren();
+    status.className = "";
+    go.disabled = true;
+    let i = fileInput.files[0] ? 0 : 1;
+    status.textContent = steps[i];
+    const timer = setInterval(() => { if (i < steps.length - 1) status.textContent = steps[++i]; }, 3500);
+
+    try {
+      const res = await fetch("/api/match", { method: "POST", body });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
+
+      if (data.profile) results.append(renderProfile(data.profile));
+      if (!data.matches.length) {
+        status.textContent = data.warning || "No good matches today. Try a broader role, or fewer 'never' words.";
+      } else {
+        status.textContent = `${data.matches.length} matches, best first.` +
+          (data.removed_by_never ? ` Removed ${data.removed_by_never} that hit your "never" list.` : "");
+        data.matches.forEach((m) => results.append(renderCard(m)));
+      }
+    } catch (err) {
+      status.className = "error";
+      status.textContent = err.message;
+    } finally {
+      clearInterval(timer);
+      go.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,9 +1,34 @@
-from fastapi import FastAPI, Query
+"""The web app: a one-page UI at / and a JSON API behind it.
+
+POST /api/match  (form fields)
+  resume   optional PDF
+  about    optional text, "tell us about yourself"
+  role     optional, the role to search for; overrides the resume's roles
+  never    optional, comma-separated, e.g. "sales, data entry"
+
+Flow: resume -> Profile (1 LLM call) -> find_matches: hybrid search + ranker (1 LLM call)
+      -> drop anything whose title hits a "never" word -> JSON for the page.
+"""
+import re
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 
 from app.db import connect
+from app.llm import AllProvidersBusy
+from app.resume import extract_profile, pdf_to_text, profile_to_request
 from app.search import Mode, search
+from app.tools import find_matches
 
 app = FastAPI(title="ioot — job matches with reasons")
+STATIC = Path(__file__).parent / "static"
+MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(STATIC / "index.html")
 
 
 @app.get("/health")
@@ -17,10 +42,79 @@ def health():
 
 
 @app.get("/jobs/search")
-def search_jobs(
-    q: str,
-    mode: Mode = "hybrid",
-    limit: int = Query(10, ge=1, le=50),
-):
+def search_jobs(q: str, mode: Mode = "hybrid", limit: int = Query(10, ge=1, le=50)):
     """Hybrid by default; mode=semantic or mode=keyword for comparison."""
     return search(q, mode=mode, limit=limit)
+
+
+def parse_never(never: str) -> list[str]:
+    return [w.strip().lower() for w in never.split(",") if w.strip()]
+
+
+def breaks_never(title: str, words: list[str]) -> bool:
+    """Whole-word match, so 'sales' blocks 'Sales Executive' but 'it' wouldn't block 'Kit'."""
+    return any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", title, re.IGNORECASE) for w in words)
+
+
+def read_resume(resume: UploadFile) -> bytes:
+    data = resume.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(400, "That file is over 5 MB. Please upload a smaller PDF.")
+    if not data.startswith(b"%PDF"):
+        raise HTTPException(400, "Please upload a PDF.")
+    return data
+
+
+@app.post("/api/match")
+def match(
+    resume: UploadFile | None = File(None),
+    about: str = Form(""),
+    role: str = Form(""),
+    never: str = Form(""),
+):
+    about, role = about.strip()[:2000], role.strip()[:200]
+    never_words = parse_never(never[:300])
+
+    try:
+        profile = None
+        if resume is not None and resume.filename:
+            profile = extract_profile(pdf_to_text(read_resume(resume)))
+        if profile is None and not about and not role:
+            raise HTTPException(400, "Upload a resume, or tell us a little about yourself.")
+
+        # What the ranker reads: background first, then what they asked for.
+        parts = [profile_to_request(profile)] if profile else []
+        if about:
+            parts.append(about)
+        if role:
+            parts.append(f"Wants {role} roles only.")
+        if never_words:
+            parts.append(f"Never show: {', '.join(never_words)}.")
+        request_text = " ".join(parts)
+
+        # What search looks for: the role they asked for beats the resume's roles.
+        if role:
+            query = role
+        elif profile:
+            query = " ".join(profile.target_roles[:2] + profile.skills[:3])
+        else:
+            query = about
+
+        result = find_matches(request_text, query=query)
+    except AllProvidersBusy:
+        raise HTTPException(503, "Our AI providers are busy or out of free quota. "
+                                 "Please try again in a few minutes.")
+    except ValueError as e:  # unreadable PDF
+        raise HTTPException(400, str(e))
+
+    # Enforced in code, not just asked of the LLM: "never" means never.
+    matches = result.get("matches", [])
+    kept = [m for m in matches if not breaks_never(m["title"], never_words)]
+    return {
+        "profile": profile.model_dump() if profile else None,
+        "matches": kept,
+        "removed_by_never": len(matches) - len(kept),
+        "checks": result.get("checks", {}),
+        "warning": result.get("warning") or result.get("note"),
+        "provider": result.get("provider"),
+    }
