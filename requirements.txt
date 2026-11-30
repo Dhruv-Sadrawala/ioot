@@ -7,3 +7,5 @@ httpx>=0.27
 pydantic-settings>=2.6
 openai>=1.50
 beautifulsoup4>=4.12
+pypdf>=5.0
+python-multipart>=0.0.9

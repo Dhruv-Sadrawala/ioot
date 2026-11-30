@@ -49,7 +49,12 @@ For the {k} best-fitting jobs below, give:
   text, a short phrase of 3-15 words. Never paraphrase the evidence.
 - gaps: requirements the person may not meet (seniority, years, missing skills)
 
-Skip jobs that clearly don't fit. Use only the job_ids given.
+The person's stated preferences outrank their background. A job that breaks a
+preference (a role type they excluded, or not the role type they asked for) gets
+fit_score below 30, or skip it.
+
+Skip jobs that clearly don't fit. Use only the job_ids given. It's fine to return
+fewer than {k} jobs, or none, if few fit.
 
 Jobs:
 {jobs}
