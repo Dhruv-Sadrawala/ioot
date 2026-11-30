@@ -46,6 +46,29 @@ def privacy_page():
     return FileResponse(STATIC / "privacy.html")
 
 
+# Favicons at the paths browsers ask for. no-cache makes the browser check back each
+# time, so it never keeps showing an old or placeholder icon (pages also link them
+# with ?v=N, which changes the URL whenever the icon changes).
+NO_CACHE = {"Cache-Control": "no-cache, must-revalidate"}
+FAVICONS = {
+    "favicon.svg": ("favicon.svg", "image/svg+xml"),
+    "favicon.ico": ("favicon-32.png", "image/png"),  # browsers accept a PNG here
+    "favicon-32.png": ("favicon-32.png", "image/png"),
+    "apple-touch-icon.png": ("apple-touch-icon.png", "image/png"),
+}
+
+
+def _favicon_route(file: str, media_type: str):
+    def serve():
+        return FileResponse(STATIC / file, media_type=media_type, headers=NO_CACHE)
+    return serve
+
+
+# One explicit route per icon: a catch-all "/{name}" would swallow /health.
+for _path, (_file, _type) in FAVICONS.items():
+    app.add_api_route(f"/{_path}", _favicon_route(_file, _type), methods=["GET"], include_in_schema=False)
+
+
 @app.get("/health")
 def health(check_embeddings: bool = False):
     """?check_embeddings=true also makes one tiny embedding call and reports the

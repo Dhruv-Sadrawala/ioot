@@ -99,3 +99,24 @@ def test_busy_providers_give_503(monkeypatch):
 def test_never_matching_is_whole_word():
     assert main.breaks_never("Sales Executive", ["sales"])
     assert not main.breaks_never("Kit Developer", ["it"])
+
+
+def test_favicons_are_served_without_caching():
+    for path, kind in [("/favicon.svg", "image/svg+xml"), ("/favicon.ico", "image/png"),
+                       ("/favicon-32.png", "image/png"), ("/apple-touch-icon.png", "image/png")]:
+        r = client.get(path)
+        assert r.status_code == 200 and r.headers["content-type"].startswith(kind), path
+        assert "no-cache" in r.headers["cache-control"], path
+    assert client.get("/not-a-page").status_code == 404
+
+
+def test_health_is_reachable(monkeypatch):
+    """Guards against a catch-all route swallowing /health."""
+    class FakeConn:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def execute(self, sql):
+            return type("R", (), {"fetchone": lambda _s: (3, 2, 2)})()
+    monkeypatch.setattr(main, "connect", lambda: FakeConn())
+    r = client.get("/health")
+    assert r.status_code == 200 and r.json()["jobs"] == 3

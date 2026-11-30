@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "i." on cobalt: the wordmark's first letter and its full stop -->
+  <rect width="64" height="64" rx="16" fill="#1d46c8"/>
+  <circle cx="27" cy="17" r="6" fill="#ffffff"/>
+  <rect x="21.5" y="27" width="11" height="25" rx="3.5" fill="#ffffff"/>
+  <circle cx="44" cy="46" r="6" fill="#9db7ff"/>
+</svg>

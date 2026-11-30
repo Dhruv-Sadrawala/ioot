@@ -6,31 +6,36 @@
 <title>ioot — five jobs that fit you, with reasons</title>
 <meta name="description" content="ioot reads today's remote jobs and picks the five that fit you, with every reason quoted from the posting and checked.">
 <link rel="preload" href="/static/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg?v=1" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=1" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1">
 <link rel="stylesheet" href="/static/base.css">
+<noscript><style>.reveal { opacity: 1; transform: none; visibility: visible; }</style></noscript>
 <script src="/static/theme.js"></script>
 <style>
   section { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 
-  /* Hero: text left, product shot right */
-  .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.3fr 1fr;
-          gap: 40px; align-items: center; padding-top: 72px; padding-bottom: 96px; }
-  .hero .wave-backdrop { inset: -40px -30vw -60px 30%; }
-  .hero .wave-glow { inset: -80px -20vw -40px 20%; }
-  h1 { font-size: clamp(40px, 4.6vw, 58px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; margin: 0; text-wrap: balance; }
+  /* Hero: the whole first screen. Two centered lines; the rest fades in. */
+  .nav.overlay { position: absolute; top: 0; left: 0; right: 0; z-index: 2; }
+  .hero { position: relative; isolation: isolate; max-width: none; min-height: 100vh; min-height: 100svh;
+          display: flex; flex-direction: column; align-items: center; justify-content: center;
+          text-align: center; padding: 96px 20px 72px; }
+  .hero .wave-glow { inset: 0; }
+  .hero .wave-backdrop { inset: 0 -10vw; }
+  h1 { font-size: clamp(30px, 9.2vw, 104px); font-weight: 600; line-height: 1.02; letter-spacing: -0.045em; margin: 0; }
+  h1 .line { display: block; white-space: nowrap; }
   h1 .soft { color: var(--muted); }
-  .lede { margin: 22px 0 0; max-width: 40ch; font-size: 18px; line-height: 1.6; color: var(--muted); }
-  .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
+  .lede { margin: 28px auto 0; max-width: 44ch; font-size: 18px; line-height: 1.6; color: var(--muted); }
+  .cta-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; margin-top: 30px; }
   .cta-note { font-size: 13.5px; color: var(--muted); }
 
-  /* Product shot: the profile card behind, a match card in front */
-  .shot { position: relative; min-height: 420px; }
-  .shot .cobalt { position: absolute; top: 0; right: 0; width: 82%; padding: 22px 24px; transform: rotate(3deg); }
-  .shot .cobalt .big { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 2px; }
-  .shot .cobalt .sub { color: rgb(255 255 255 / 0.78); font-size: 14.5px; }
-  .shot .cobalt .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-  .shot .card { position: absolute; left: 0; top: 150px; width: 88%; box-shadow: var(--shadow); transform: rotate(-1.5deg); }
-  .shot .card .apply-fake { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px;
-                            background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 600; }
+  /* Shown after 5 s, or at once on scroll / key press (see script at the end). */
+  .reveal { opacity: 0; transform: translateY(10px); visibility: hidden;
+            transition: opacity .9s ease, transform .9s ease, visibility 0s .9s; }
+  .reveal.shown { opacity: 1; transform: none; visibility: visible; transition: opacity .9s ease, transform .9s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal.shown { opacity: 1; transform: none; visibility: visible; transition: none; }
+  }
 
   /* How it works */
   .section-title { font-size: clamp(30px, 4vw, 42px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; margin: 8px 0 0; max-width: 20ch; }
@@ -60,16 +65,13 @@
   .closing .cta-row { justify-content: center; }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 48px; padding-bottom: 64px; }
-    .hero .wave-backdrop, .hero .wave-glow { inset: 30% -20vw -40px -20vw; }
-    .shot { min-height: 400px; }
     .steps, .stats { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-<nav class="nav">
-  <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>ioot</a>
+<nav class="nav overlay">
+  <a class="brand" href="/" aria-label="ioot home">ioot<span class="stop">.</span></a>
   <div class="nav-links">
     <a class="nav-link" href="#how">How it works</a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg></button>
@@ -81,38 +83,14 @@
   <section class="hero">
     <div class="wave-glow" aria-hidden="true"></div>
     <div class="wave-backdrop" aria-hidden="true"></div>
-    <div>
-      <h1>Five jobs that fit you.<br><span class="soft">Not five hundred.</span></h1>
+    <h1><span class="line">Five jobs that fit you.</span><span class="line soft">Not five hundred.</span></h1>
+    <div class="reveal" id="reveal">
       <p class="lede">ioot reads today's remote jobs, picks the five that fit your resume, and tells you why.
         Every reason is quoted from the posting and checked, so nothing is made up.</p>
       <div class="cta-row">
         <a class="btn" href="/try">Try it with your resume <span aria-hidden="true">→</span></a>
         <span class="cta-note">Free · no sign-up · <a href="/privacy">privacy</a></span>
       </div>
-    </div>
-
-    <!-- Product shot: what you actually get back -->
-    <div class="shot" aria-label="Example of an ioot result">
-      <div class="cobalt">
-        <div class="kicker">What we read from your resume</div>
-        <div class="big">Fresher · 0.5 yrs</div>
-        <div class="sub">Looking at Backend Developer, Data Analyst</div>
-        <div class="chips"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span></div>
-      </div>
-      <article class="card">
-        <div class="card-top">
-          <div class="score">85</div>
-          <div><h2>Software Engineer</h2><div class="meta">Entry level · Remote, India</div></div>
-        </div>
-        <h3>Why it fits</h3>
-        <ul>
-          <li>An entry-level role, matching your experience.<br><span class="quote">“Entry-level, Full Time”</span></li>
-          <li>Backend and API work, like your internship.<br><span class="quote">“contribute to developing APIs”</span></li>
-        </ul>
-        <h3>Gaps to know about</h3>
-        <ul class="gaps"><li>Asks for Go; you list Python</li></ul>
-        <span class="apply-fake">View and apply →</span>
-      </article>
     </div>
   </section>
 
@@ -170,5 +148,22 @@
   <!-- REPO-LINK: switch to https://github.com/Dhruv-Sadrawala/ioot ("Source on GitHub") once the repo is public -->
   Built by <a href="https://github.com/Dhruv-Sadrawala" rel="noopener" target="_blank">Dhruv Sadrawala</a> · <a href="/privacy">Privacy</a>
 </footer>
+<script>
+  // Hero description + button: fade in after 5 s, or at once if the visitor scrolls
+  // or presses a key first (or is already scrolled down, e.g. after a reload).
+  (function () {
+    var el = document.getElementById("reveal"), shown = false;
+    var events = ["scroll", "wheel", "touchmove", "keydown"];
+    function show() {
+      if (shown) return;
+      shown = true;
+      el.classList.add("shown");
+      events.forEach(function (e) { removeEventListener(e, show); });
+    }
+    if (window.scrollY > 0) return show();
+    setTimeout(show, 5000);
+    events.forEach(function (e) { addEventListener(e, show, { passive: true }); });
+  })();
+</script>
 </body>
 </html>
