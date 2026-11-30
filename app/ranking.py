@@ -14,7 +14,10 @@ from pydantic import BaseModel, Field
 
 from app import llm
 
-CANDIDATE_CHARS = 1200  # per job sent to the ranker; 20 jobs ≈ 6k tokens
+# Text per job sent to the ranker. Groq's free tier caps a request at 8,000 tokens;
+# at 1,200 chars the 20-job prompt was ~9,200 tokens and every Groq failover failed
+# (found by evals). 700 chars keeps it near 6,000.
+CANDIDATE_CHARS = 700
 
 
 class Reason(BaseModel):
@@ -26,7 +29,10 @@ class Match(BaseModel):
     job_id: str
     fit_score: int = Field(ge=0, le=100, description="How well the job fits the person, 0-100")
     reasons: list[Reason] = Field(description="1-3 reasons it fits, each backed by a quote")
-    gaps: list[str] = Field(description="Requirements the person may not meet, or [] if none")
+    # Default []: in evals Groq sometimes left "gaps" out of one match, and that one
+    # missing field failed the whole ranking. Missing gaps just means none listed.
+    gaps: list[str] = Field(default_factory=list,
+                            description="Requirements the person may not meet, or [] if none")
 
 
 class Ranking(BaseModel):

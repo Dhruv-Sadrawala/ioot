@@ -1,0 +1,829 @@
+[
+  {
+    "id": "fresher-python-backend",
+    "search": {
+      "keyword": {
+        "precision": 0.8,
+        "wrong_level": 0.2,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.5,
+        "wrong_level": 0.4,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.7,
+        "wrong_level": 0.3,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "error": "AllProvidersBusy: No provider available: gemini (InternalServerError)"
+      },
+      "groq": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 15,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 6.9,
+        "titles": [
+          "80 Junior Full-Stack Developer (AI & API Integration)",
+          "70 Python Finance Developer (100% Remote)",
+          "70 Python Finance Developer (100% Remote Worldwide)",
+          "65 Software Engineer - Backend | Global, Remote - Contract",
+          "60 Software Developer | Cellexia Labs"
+        ]
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "ai-engineer-llm",
+    "search": {
+      "keyword": {
+        "precision": 0.6,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.7,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.7,
+        "wrong_level": 0.0,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.6,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 11,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 15.7,
+        "titles": [
+          "95 Expert Talent Pool, Agents and Reinforcement Learning (Associate, 0-5 Years)",
+          "90 AI Security Engineer Trainee",
+          "80 AI Engineer / AI Automation Specialist",
+          "75 AI Agent Developer",
+          "70 AI Engineer"
+        ]
+      },
+      "groq": {
+        "error": "ValidationError: 1 validation error for Ranking\nmatches.2.gaps\n  Field required [type=missing, input_value={'job_id': 'himalayas:htt...mpany memory systems'}]}, input_type=dict]\n    For further information visit https"
+      }
+    },
+    "candidates_never": 1
+  },
+  {
+    "id": "entry-data-analyst",
+    "search": {
+      "keyword": {
+        "precision": 0.8,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.5,
+        "wrong_level": 0.4,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.7,
+        "wrong_level": 0.4,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 8,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 3.1,
+        "titles": [
+          "85 BI Analyst / BI Developer \u2013 Power BI, SQL & DAX (Remote, India)",
+          "80 Power BI Technical Consultant",
+          "75 Data Analyst",
+          "70 People Analytics Specialist",
+          "65 Business Analyst"
+        ]
+      },
+      "groq": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 6.1,
+        "titles": [
+          "92 BI Analyst / BI Developer \u2013 Power BI, SQL & DAX (Remote, India)",
+          "85 Data Analyst",
+          "78 Power BI Technical Consultant",
+          "70 People Analytics Specialist",
+          "65 AI Training Specialist - SQL Data Expert"
+        ]
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "uiux-designer",
+    "search": {
+      "keyword": {
+        "precision": 0.8,
+        "wrong_level": 0.2,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.7,
+        "wrong_level": 0.2,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.8,
+        "wrong_level": 0.2,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 9.3,
+        "titles": [
+          "90 Founding Product Designer",
+          "85 Product & UX/UI Design Expert \u2014 AI Training & Evaluation",
+          "80 UI/UX Designer",
+          "75 SME Task Creator \u2013 Designers, Creative Producers & Prototypers - India",
+          "70 Product Engineer (Technical Product Manager, UI)"
+        ]
+      },
+      "groq": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 14.4,
+        "titles": [
+          "95 Product & UX/UI Design Expert \u2014 AI Training & Evaluation",
+          "90 Founding Product Designer",
+          "85 UI/UX Designer",
+          "70 Senior User Experience Designer",
+          "70 UI/UX Designer"
+        ]
+      }
+    },
+    "candidates_never": 2
+  },
+  {
+    "id": "devops-fresher",
+    "search": {
+      "keyword": {
+        "precision": 0.9,
+        "wrong_level": 0.6,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.8,
+        "wrong_level": 0.8,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.9,
+        "wrong_level": 0.7,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 1.0,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 6,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 6.8,
+        "titles": [
+          "85 Associate Cloud Support Engineer",
+          "60 DevOps Engineer",
+          "50 Cloud Security Engineer",
+          "45 Salesforce DevOps Engineer",
+          "40 DevOps Engineer - Security and Compliance"
+        ]
+      },
+      "groq": {
+        "precision": 0.8,
+        "wrong_level": 0.4,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 11,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 12.7,
+        "titles": [
+          "92 DevOps Engineer",
+          "65 Senior DevSecOps Engineer (Remote, Full-Time) [AS355]",
+          "60 Senior DevOps Engineer (Contract)",
+          "60 Cloud DevSecOps Engineer",
+          "55 Associate Cloud Support Engineer"
+        ]
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "qa-tester",
+    "search": {
+      "keyword": {
+        "precision": 1.0,
+        "wrong_level": 0.2,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 1.0,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 1.0,
+        "wrong_level": 0.2,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 1.0,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 10.6,
+        "titles": [
+          "85 QA Automation Test Analyst",
+          "80 Automation QA Engineer",
+          "75 AI-Augmented QA Engineer",
+          "70 Salesforce QA / Testing Analyst",
+          "60 Telugu Audio Transcription QA"
+        ]
+      },
+      "groq": {
+        "precision": 1.0,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 9.1,
+        "titles": [
+          "85 QA Automation Test Analyst",
+          "80 Automation QA Engineer",
+          "78 AI-Augmented QA Engineer",
+          "70 QA Automation Engineer",
+          "70 Quality Engineer - Automation"
+        ]
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "tech-support",
+    "search": {
+      "keyword": {
+        "precision": 1.0,
+        "wrong_level": 0.2,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 1.0,
+        "wrong_level": 0.3,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 1.0,
+        "wrong_level": 0.2,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 1.0,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 6.8,
+        "titles": [
+          "95 Associate Technical Support l",
+          "90 Customer Support Representative I",
+          "85 Technical Support Consultant",
+          "85 Technical Support Consultant",
+          "80 (Fluent English) Technical Support Consultant (VPN & Networking)"
+        ]
+      },
+      "groq": {
+        "precision": 1.0,
+        "wrong_level": 0.2,
+        "count": 5,
+        "never_violations": 2,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 5.0,
+        "titles": [
+          "92 Customer Success Engineer, India",
+          "90 Technical Customer Success Manager  - India",
+          "88 Customer Success Engineer",
+          "85 Associate Technical Support l",
+          "84 Technical Support Consultant"
+        ]
+      }
+    },
+    "candidates_never": 5
+  },
+  {
+    "id": "ml-data-engineer",
+    "search": {
+      "keyword": {
+        "precision": 1.0,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.7,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 8,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 6.6,
+        "titles": [
+          "95 \ud83c\udf0d Junior Machine Learning Engineer, Remote- Contract",
+          "85 Data Engineer",
+          "80 ML Engineer, Remote- Contract",
+          "75 AI Engineer",
+          "70 Competitive Data Scientist (Kaggle) | Remote - Contract"
+        ]
+      },
+      "groq": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 11,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 4.0,
+        "titles": [
+          "92 \ud83c\udf0d Junior Machine Learning Engineer, Remote- Contract",
+          "70 Applied Scientists \u2014 Machine Learning ,Remote- Contract",
+          "68 Machine Learning Engineer \u2014 Training Optimization",
+          "65 Data Engineer",
+          "60 Data Analyst"
+        ]
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "fullstack-react-node",
+    "search": {
+      "keyword": {
+        "precision": 1.0,
+        "wrong_level": 0.4,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.9,
+        "wrong_level": 0.5,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 1.0,
+        "wrong_level": 0.4,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 1.0,
+        "wrong_level": 0.0,
+        "count": 4,
+        "never_violations": 0,
+        "reasons_kept": 9,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 1,
+        "seconds": 6.3,
+        "titles": [
+          "95 Full-Stack Engineer (Node.js + React/Next.js)",
+          "85 Junior Full-Stack Developer (AI & API Integration)",
+          "80 Full Stack Engineer",
+          "70 Full-Stack Developer - AI Trainer (India)"
+        ]
+      },
+      "groq": {
+        "error": "ValidationError: 1 validation error for Ranking\nmatches.2.gaps\n  Field required [type=missing, input_value={'job_id': 'himalayas:htt..., 'evidence': 'React'}]}, input_type=dict]\n    For further information visit https"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "react-frontend-hard",
+    "search": {
+      "keyword": {
+        "precision": 0.5,
+        "wrong_level": 0.4,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.6,
+        "wrong_level": 0.4,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.6,
+        "wrong_level": 0.1,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.6,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 3.6,
+        "titles": [
+          "95 AI Engineer",
+          "85 Full-Stack Engineer (Node.js + React/Next.js)",
+          "80 Frontend Developer",
+          "75 React Developer",
+          "70 Junior Full-Stack Developer (AI & API Integration)"
+        ]
+      },
+      "groq": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 9,
+        "reasons_dropped": 1,
+        "unknown_job_ids": 0,
+        "seconds": 5.6,
+        "titles": [
+          "85 Frontend Engineer (React / Next.js)",
+          "80 AI Engineer",
+          "78 Full-Stack Engineer (Node.js + React/Next.js)",
+          "60 Frontend Developer",
+          "55 React Developer"
+        ]
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "dotnet-backend-hard",
+    "search": {
+      "keyword": {
+        "precision": 0.4,
+        "wrong_level": 0.5,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.1,
+        "wrong_level": 0.6,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.4,
+        "wrong_level": 0.5,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.8,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 19.0,
+        "titles": [
+          "85 Senior Full Stack Engineer (.NET/React) - AI Services",
+          "80 Senior Software Engineer",
+          "75 Senior Engineer - .net Full Stack",
+          "70 C# Coding Specialist - Freelance AI Trainer Project",
+          "65 Senior Product Engineer (NET/C#/Angular/MongoDB) \u2013 GDPR, Path to Head of Product"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "content-writer-nontech",
+    "search": {
+      "keyword": {
+        "precision": 1.0,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.9,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.9,
+        "wrong_level": 0.1,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 7.8,
+        "titles": [
+          "95 Freelance Copywriter",
+          "90 Content Writer (Work From Home)",
+          "85 Freelance Writer",
+          "80 SEO Specialist - Hindi",
+          "75 Storyteller"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "no-senior-no-night",
+    "search": {
+      "keyword": {
+        "precision": 0.6,
+        "wrong_level": 0.3,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.4,
+        "wrong_level": 0.5,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.8,
+        "wrong_level": 0.3,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 1.0,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 8,
+        "reasons_dropped": 1,
+        "unknown_job_ids": 0,
+        "seconds": 11.8,
+        "titles": [
+          "95 Junior Full-Stack Developer (AI & API Integration)",
+          "90 Junior Software Engineer",
+          "80 Software Engineer | Global, Remote - Contract",
+          "75 Software Engineer",
+          "70 Software Engineer, AI Coding Tasks (Contract)"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "vague-any-tech",
+    "search": {
+      "keyword": {
+        "precision": 0.1,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.5,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.4,
+        "wrong_level": 0.0,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.25,
+        "wrong_level": 0.0,
+        "count": 4,
+        "never_violations": 0,
+        "reasons_kept": 8,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 1,
+        "seconds": 4.6,
+        "titles": [
+          "85 AI Operations Associate (India, Remote)",
+          "80 HR Assistant | Remote",
+          "75 Remote Office Assistant",
+          "70 Talent Acquisition Specialist (Remote India) | Jobs in Recruitment"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "ai-training-parttime",
+    "search": {
+      "keyword": {
+        "precision": 0.7,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.6,
+        "wrong_level": 0.0,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.7,
+        "wrong_level": 0.0,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 10,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 7.5,
+        "titles": [
+          "95 AI Data Specialist - Hindi",
+          "85 Expert Talent Pool, Annotation Associate",
+          "75 C# AI Trainer and Data Specialist",
+          "75 AI Training Specialist - Data Annotation Expert",
+          "70 AI Training Specialist - SQL Data Expert"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "associate-pm-hard",
+    "search": {
+      "keyword": {
+        "precision": 0.6,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.2,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.4,
+        "wrong_level": 0.1,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.6,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 9,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 4.7,
+        "titles": [
+          "95 Product Management Intern \u2013 AI & Analytics",
+          "80 Product Engineer (Technical Product Manager, UI)",
+          "75 Product  Manager",
+          "70 Product Manager - AI Neobank App",
+          "65 Product Manager"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  },
+  {
+    "id": "security-entry",
+    "search": {
+      "keyword": {
+        "precision": 0.4,
+        "wrong_level": 0.1,
+        "count": 10
+      },
+      "semantic": {
+        "precision": 0.6,
+        "wrong_level": 0.3,
+        "count": 10
+      },
+      "hybrid": {
+        "precision": 0.6,
+        "wrong_level": 0.2,
+        "count": 10
+      }
+    },
+    "ranking": {
+      "gemini": {
+        "precision": 0.8,
+        "wrong_level": 0.0,
+        "count": 5,
+        "never_violations": 0,
+        "reasons_kept": 9,
+        "reasons_dropped": 0,
+        "unknown_job_ids": 0,
+        "seconds": 6.9,
+        "titles": [
+          "90 Soc Analyst",
+          "85 Junior SOC Analyst-2",
+          "85 Junior SOC Analyst-1",
+          "80 (fluent English) Cyber Threat Intelligence Analyst",
+          "75 Governance, Risk, and Compliance (GRC) Junior Analyst (India)"
+        ]
+      },
+      "groq": {
+        "error": "AllProvidersBusy: No provider available: groq (RateLimitError)"
+      }
+    },
+    "candidates_never": 0
+  }
+]

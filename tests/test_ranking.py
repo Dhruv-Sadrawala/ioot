@@ -83,3 +83,11 @@ def test_rank_jobs_drops_job_with_only_invented_reasons():
     out = rank_jobs("python", JOBS, complete=fake_ranker(ranking))
     assert out["matches"] == []
     assert out["checks"]["ungrounded_reasons_dropped"] == 1
+
+
+def test_match_without_gaps_is_accepted():
+    """Groq sometimes omits 'gaps'; that must not fail the whole ranking."""
+    r = Ranking.model_validate_json(
+        '{"matches": [{"job_id": "j1", "fit_score": 80, '
+        '"reasons": [{"claim": "a", "evidence": "b"}]}]}')
+    assert r.matches[0].gaps == []

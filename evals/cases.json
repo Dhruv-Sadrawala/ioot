@@ -1,0 +1,138 @@
+[
+  {
+    "id": "fresher-python-backend",
+    "request": "I'm a fresher. Remote Python backend roles please, I know FastAPI, SQL and Docker. No sales.",
+    "query": "python backend developer fastapi",
+    "good_title": ["python", "backend", "back-end", "back end", "api", "django", "fastapi"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal", "head", "manager"],
+    "never": ["sales", "account executive", "business development"]
+  },
+  {
+    "id": "ai-engineer-llm",
+    "request": "AI engineer roles building LLM apps, agents or RAG. I know Python and have built a FastAPI LLM project. Early career.",
+    "query": "ai engineer llm agents rag",
+    "good_title": ["ai engineer", "llm", "machine learning", "ml engineer", "genai", "agent", "applied ai"],
+    "avoid_title": ["principal", "head", "director", "staff"],
+    "never": ["sales", "marketing"]
+  },
+  {
+    "id": "entry-data-analyst",
+    "request": "Entry level data analyst, I know SQL, Excel and Power BI. Not interested in data entry jobs.",
+    "query": "data analyst sql power bi",
+    "good_title": ["data analyst", "analytics", "bi", "business intelligence", "reporting analyst", "power bi"],
+    "avoid_title": ["senior", "sr", "lead", "manager", "head"],
+    "never": ["data entry"]
+  },
+  {
+    "id": "uiux-designer",
+    "request": "UI/UX or product designer, I use Figma and have won design competitions. Junior or mid level. No graphic-design-only roles.",
+    "query": "ui ux product designer figma",
+    "good_title": ["ux", "ui", "product designer", "interaction designer", "ux/ui", "ui/ux"],
+    "avoid_title": ["director", "head", "principal", "lead"],
+    "never": ["graphic designer"]
+  },
+  {
+    "id": "devops-fresher",
+    "request": "Fresher looking for DevOps or cloud roles. I know Docker, Linux and basic AWS. Remote only.",
+    "query": "devops cloud engineer docker aws linux",
+    "good_title": ["devops", "cloud", "sre", "site reliability", "platform engineer", "infrastructure"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal", "architect", "manager"],
+    "never": []
+  },
+  {
+    "id": "qa-tester",
+    "request": "Manual or automation QA tester, I know Selenium and some Python. Entry level. I don't want customer support roles.",
+    "query": "qa tester automation selenium",
+    "good_title": ["qa", "test", "tester", "testing", "quality assurance", "sdet", "quality engineer"],
+    "avoid_title": ["senior", "sr", "lead", "manager", "head"],
+    "never": ["customer support", "customer service"]
+  },
+  {
+    "id": "tech-support",
+    "request": "Technical support or customer success role. I'm good with people and know basic SQL and APIs. No sales, no cold calling.",
+    "query": "technical support customer success",
+    "good_title": ["support", "customer success", "helpdesk", "help desk", "service desk"],
+    "avoid_title": ["manager", "head", "director", "lead"],
+    "never": ["sales", "cold calling", "telemarketing", "account executive"]
+  },
+  {
+    "id": "ml-data-engineer",
+    "request": "Machine learning engineer or data engineer, I know Python, pandas, scikit-learn and SQL. 0-2 years of experience.",
+    "query": "machine learning engineer data engineer python",
+    "good_title": ["machine learning", "ml", "data engineer", "data scientist", "data science", "mlops"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal", "head"],
+    "never": []
+  },
+  {
+    "id": "fullstack-react-node",
+    "request": "Full stack developer with React and Node.js, remote, junior to mid level.",
+    "query": "full stack developer react node",
+    "good_title": ["full stack", "full-stack", "fullstack", "mern", "react", "node"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal"],
+    "never": []
+  },
+  {
+    "id": "react-frontend-hard",
+    "request": "Frontend developer with React, TypeScript and Next.js. I care about UI quality. Junior level.",
+    "query": "frontend developer react typescript next.js",
+    "good_title": ["frontend", "front-end", "front end", "react", "ui engineer", "ui developer"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal"],
+    "never": []
+  },
+  {
+    "id": "dotnet-backend-hard",
+    "request": "ASP.NET Core / C# backend developer. I have SQL Server experience from an internship. Remote.",
+    "query": "asp.net core c# developer sql server",
+    "good_title": [".net", "asp.net", "c#", "dotnet"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal", "architect"],
+    "never": []
+  },
+  {
+    "id": "content-writer-nontech",
+    "request": "Content writer or SEO specialist, remote, freelance is fine. Not interested in sales or telemarketing.",
+    "query": "content writer seo copywriter",
+    "good_title": ["content", "writer", "copywriter", "seo", "editor", "copy"],
+    "avoid_title": ["head", "director", "manager"],
+    "never": ["sales", "telemarketing"]
+  },
+  {
+    "id": "no-senior-no-night",
+    "request": "Software developer role, any stack, but no senior roles and no night shifts. I'm a recent graduate.",
+    "query": "junior software developer",
+    "good_title": ["developer", "software engineer", "programmer"],
+    "avoid_title": ["senior", "sr", "lead", "staff", "principal", "head"],
+    "never": ["night shift"]
+  },
+  {
+    "id": "vague-any-tech",
+    "request": "Any remote job in tech.",
+    "query": "remote tech job",
+    "good_title": ["engineer", "developer", "analyst", "designer", "devops", "qa", "data", "product", "ai", "it"],
+    "avoid_title": [],
+    "never": []
+  },
+  {
+    "id": "ai-training-parttime",
+    "request": "Part-time remote AI training or data annotation work. I'm a CS student with good English.",
+    "query": "ai trainer data annotation part time",
+    "good_title": ["ai trainer", "ai training", "annotation", "annotator", "data labeling", "evaluator", "rater"],
+    "avoid_title": ["manager", "head", "lead"],
+    "never": []
+  },
+  {
+    "id": "associate-pm-hard",
+    "request": "Associate or junior product manager role. I have a tech background and built products at hackathons.",
+    "query": "associate product manager",
+    "good_title": ["product manager", "product owner", "apm", "associate product"],
+    "avoid_title": ["senior", "sr", "head", "director", "principal", "lead", "vp"],
+    "never": []
+  },
+  {
+    "id": "security-entry",
+    "request": "Entry level cybersecurity analyst. I know networking basics and some Linux. Remote.",
+    "query": "cybersecurity analyst soc entry level",
+    "good_title": ["security", "cyber", "soc", "infosec", "penetration", "threat"],
+    "avoid_title": ["senior", "sr", "lead", "manager", "head", "principal"],
+    "never": []
+  }
+]
