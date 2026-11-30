@@ -84,6 +84,18 @@ def _should_fail_over(e: Exception) -> bool:
     return isinstance(e, openai.APIStatusError) and e.status_code in FAILOVER_STATUS
 
 
+def strip_provider_extras(messages: list[dict]) -> list[dict]:
+    """Remove Gemini-only fields (thought signatures on tool calls) before sending
+    a conversation to another provider, which may reject unknown fields."""
+    out = []
+    for m in messages:
+        if m.get("tool_calls"):
+            m = {**m, "tool_calls": [{k: v for k, v in tc.items() if k != "extra_content"}
+                                     for tc in m["tool_calls"]]}
+        out.append(m)
+    return out
+
+
 def complete(
     messages: list[dict],
     *,
@@ -118,7 +130,8 @@ def complete(
             skipped.append(f"{p.name} (cooling down)")
             continue
         try:
-            resp = p.client.chat.completions.create(model=p.model, **kwargs)
+            msgs = messages if p.name == "gemini" else strip_provider_extras(messages)
+            resp = p.client.chat.completions.create(model=p.model, **{**kwargs, "messages": msgs})
         except Exception as e:
             if not _should_fail_over(e):
                 raise

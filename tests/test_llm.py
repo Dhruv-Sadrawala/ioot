@@ -90,3 +90,15 @@ def test_tools_and_response_model_together_rejected():
     with pytest.raises(ValueError):
         complete(MSG, tools=[{"type": "function"}], response_model=X,
                  providers=providers(FakeClient(), FakeClient()))
+
+
+def test_gemini_thought_signature_kept_for_gemini_stripped_for_groq():
+    convo = [{"role": "assistant", "content": "", "tool_calls": [
+        {"id": "c1", "type": "function", "function": {"name": "x", "arguments": "{}"},
+         "extra_content": {"google": {"thought_signature": "sig"}}}]}]
+    gem, groq = FakeClient("g"), FakeClient("q")
+    complete(convo, providers=[Provider("gemini", gem, "g")])
+    assert "extra_content" in gem.last_kwargs["messages"][0]["tool_calls"][0]
+    complete(convo, providers=[Provider("groq", groq, "q")])
+    assert "extra_content" not in groq.last_kwargs["messages"][0]["tool_calls"][0]
+    assert "extra_content" in convo[0]["tool_calls"][0]  # caller's copy untouched
