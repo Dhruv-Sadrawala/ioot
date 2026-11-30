@@ -5,6 +5,7 @@ decide when and how to call each tool, so they're worth writing carefully.
 """
 from app.agent import Tool
 from app.db import connect
+from app.ranking import rank_jobs
 from app.search import search
 
 DESCRIPTION_CHARS = 1500  # enough for the model to judge fit, without flooding its context
@@ -25,10 +26,8 @@ def search_jobs(query: str, limit: int = 8) -> dict:
 MAX_JOBS_PER_CALL = 5
 
 
-def get_jobs(job_ids: list[str]) -> dict:
-    """Several jobs in one call: each LLM round trip is slow, so checking 3 jobs
-    should cost one step of the agent loop, not three."""
-    job_ids = job_ids[:MAX_JOBS_PER_CALL]
+def load_jobs(job_ids: list[str]) -> dict:
+    """Full details for the given jobs, keyed by job_id."""
     with connect() as conn:
         rows = conn.execute(
             """SELECT id, title, company, location, tags, description, url, source
@@ -44,10 +43,35 @@ def get_jobs(job_ids: list[str]) -> dict:
         }
         for r in rows
     }
+    return found
+
+
+def get_jobs(job_ids: list[str]) -> dict:
+    """Several jobs in one call: each LLM round trip is slow, so checking 3 jobs
+    should cost one step of the agent loop, not three."""
+    job_ids = job_ids[:MAX_JOBS_PER_CALL]
+    found = load_jobs(job_ids)
     return {
         "jobs": [found[i] for i in job_ids if i in found],
         "not_found": [i for i in job_ids if i not in found],
     }
+
+
+CANDIDATES = 20  # how many search hits the ranker reads
+
+
+def find_matches(request: str, query: str | None = None) -> dict:
+    """Search, then have the ranker pick the best 5 with quoted, verified reasons."""
+    hits = search(query or request, mode="hybrid", limit=CANDIDATES)
+    ids = [h["id"] for h in hits["results"]]
+    found = load_jobs(ids)
+    jobs = [found[i] for i in ids if i in found]
+    if not jobs:
+        return {"matches": [], "note": "No jobs found for that search; try other keywords."}
+    ranked = rank_jobs(request, jobs, k=5)
+    if hits["warning"]:
+        ranked["warning"] = hits["warning"]
+    return ranked
 
 
 SEARCH_JOBS = Tool(
@@ -85,4 +109,26 @@ GET_JOBS = Tool(
     fn=get_jobs,
 )
 
-ALL_TOOLS = [SEARCH_JOBS, GET_JOBS]
+FIND_MATCHES = Tool(
+    name="find_matches",
+    description=(
+        "The main tool. Finds the best-fitting jobs for the person and returns up to 5 "
+        "matches, each with a fit_score, reasons backed by exact quotes from the posting, "
+        "gaps, and an apply_url. Use this whenever the person wants job recommendations."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {
+            "request": {"type": "string", "description": (
+                "Everything known about what the person wants, in plain words: role, "
+                "skills, experience level, preferences, and things they won't take")},
+            "query": {"type": "string", "description": (
+                "Optional short search keywords, e.g. 'python backend fastapi'. "
+                "Defaults to the request.")},
+        },
+        "required": ["request"],
+    },
+    fn=find_matches,
+)
+
+ALL_TOOLS = [FIND_MATCHES, SEARCH_JOBS, GET_JOBS]

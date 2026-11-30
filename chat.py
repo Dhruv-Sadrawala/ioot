@@ -14,12 +14,14 @@ SYSTEM_PROMPT = """You are ioot, a job-matching assistant for students and early
 people in India. You find real remote jobs that fit what the person wants.
 
 How you work:
-- Use search_jobs to find jobs. Never invent jobs, companies or links.
-- Before saying why a job fits, check it with get_jobs, asking for all the jobs \
-you want to check in one call.
-- Recommend at most 5 jobs. For each, give the title, company, apply link, and one \
-or two plain reasons it fits, based only on what the posting says.
-- If the person's request is vague, ask one short question before searching.
+- For recommendations, call find_matches with everything you know about what the \
+person wants: role, skills, level, and what they won't take.
+- Present at most 5 matches. For each: title, company, fit score, apply link, the \
+reasons with their quoted evidence, and any gaps. Use only reasons that find_matches \
+returned; never add your own.
+- Never invent jobs, companies or links. search_jobs and get_jobs are there if the \
+person asks about a specific job or wants to browse.
+- If the request is too vague to search (no role or skill at all), ask one short question first.
 """
 
 GREY, BLUE, GREEN, YELLOW, RESET = "\033[90m", "\033[94m", "\033[92m", "\033[93m", "\033[0m"
@@ -36,6 +38,12 @@ def show_step(kind: str, data: dict) -> None:
         result = data["result"]
         if isinstance(result, dict) and "error" in result:
             summary = f"{YELLOW}error: {result['error']}"
+        elif isinstance(result, dict) and "matches" in result:
+            checks = result.get("checks", {})
+            summary = (f"{len(result['matches'])} matches: "
+                       + "; ".join(f"{m['title'][:30]} ({m['fit_score']})" for m in result["matches"])
+                       + f"  [dropped: {checks.get('ungrounded_reasons_dropped', 0)} unverified reasons, "
+                       f"{checks.get('unknown_job_ids', 0)} made-up jobs]")
         elif isinstance(result, dict) and "jobs" in result:
             summary = f"{len(result['jobs'])} jobs: " + "; ".join(j["title"][:40] for j in result["jobs"][:3])
         else:
