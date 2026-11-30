@@ -16,6 +16,7 @@ from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.config import settings
 from app.db import connect
 from app.llm import AllProvidersBusy
 from app.resume import extract_profile, pdf_to_text, profile_to_request
@@ -51,7 +52,15 @@ def health():
             """SELECT count(*), count(*) FILTER (WHERE active),
                       count(*) FILTER (WHERE active AND embedding IS NOT NULL) FROM jobs"""
         ).fetchone()
-    return {"ok": True, "jobs": total, "active_jobs": active, "embedded_jobs": embedded}
+    # Shape checks only, never the values: catches swapped, padded or missing settings.
+    acct, token = settings.cf_account_id, settings.cf_api_token
+    config = {
+        "cf_account_id_ok": bool(re.fullmatch(r"[0-9a-f]{32}", acct)),
+        "cf_api_token_ok": 30 <= len(token) <= 80 and token == token.strip(),
+        "gemini_key_set": bool(settings.gemini_api_key),
+        "groq_key_set": bool(settings.groq_api_key),
+    }
+    return {"ok": True, "jobs": total, "active_jobs": active, "embedded_jobs": embedded, "config": config}
 
 
 @app.get("/jobs/search")
