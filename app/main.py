@@ -38,6 +38,11 @@ def try_page():
     return FileResponse(STATIC / "try.html")
 
 
+@app.get("/privacy", include_in_schema=False)
+def privacy_page():
+    return FileResponse(STATIC / "privacy.html")
+
+
 @app.get("/health")
 def health():
     with connect() as conn:

@@ -45,6 +45,8 @@ def test_landing_and_try_pages_are_served():
     page = client.get("/try")
     assert page.status_code == 200 and "Drop your resume" in page.text
     assert client.get("/static/base.css").status_code == 200
+    privacy = client.get("/privacy")
+    assert privacy.status_code == 200 and "Gemini" in privacy.text
 
 
 def test_text_only_request(calls):
