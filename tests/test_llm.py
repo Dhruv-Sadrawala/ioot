@@ -1,0 +1,92 @@
+"""Failover tests with fake clients: no API keys or network needed.
+
+Run:  .venv/bin/pytest -q
+"""
+from types import SimpleNamespace
+
+import httpx
+import openai
+import pytest
+from pydantic import BaseModel
+
+from app.llm import AllProvidersBusy, Provider, complete
+
+
+def status_error(code: int) -> openai.APIStatusError:
+    resp = httpx.Response(code, request=httpx.Request("POST", "https://example.test"))
+    cls = openai.RateLimitError if code == 429 else openai.APIStatusError
+    return cls("fake error", response=resp, body=None)
+
+
+class FakeClient:
+    """Mimics client.chat.completions.create: raises `error`, or replies with `content`."""
+
+    def __init__(self, content: str = "hi", error: Exception | None = None):
+        self.calls = 0
+        self.error, self.content = error, content
+        self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+    def create(self, **kwargs):
+        self.calls += 1
+        self.last_kwargs = kwargs
+        if self.error:
+            raise self.error
+        msg = SimpleNamespace(content=self.content, tool_calls=None)
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+
+
+def providers(gemini: FakeClient, groq: FakeClient) -> list[Provider]:
+    return [Provider("gemini", gemini, "g-model"), Provider("groq", groq, "q-model")]
+
+
+MSG = [{"role": "user", "content": "hello"}]
+
+
+def test_uses_gemini_when_it_works():
+    gem, groq = FakeClient("from gemini"), FakeClient("from groq")
+    r = complete(MSG, providers=providers(gem, groq))
+    assert r.provider == "gemini" and r.message.content == "from gemini"
+    assert groq.calls == 0
+
+
+def test_falls_back_to_groq_on_rate_limit_and_cools_gemini_down():
+    gem, groq = FakeClient(error=status_error(429)), FakeClient("from groq")
+    ps = providers(gem, groq)
+    r = complete(MSG, providers=ps)
+    assert r.provider == "groq" and r.skipped == ["gemini (RateLimitError)"]
+    # Second call skips Gemini entirely while it cools down.
+    r2 = complete(MSG, providers=ps)
+    assert gem.calls == 1 and r2.skipped == ["gemini (cooling down)"]
+
+
+def test_bad_request_is_not_hidden_by_failover():
+    gem, groq = FakeClient(error=status_error(400)), FakeClient("from groq")
+    with pytest.raises(openai.APIStatusError):
+        complete(MSG, providers=providers(gem, groq))
+    assert groq.calls == 0
+
+
+def test_all_providers_busy():
+    gem, groq = FakeClient(error=status_error(429)), FakeClient(error=status_error(503))
+    with pytest.raises(AllProvidersBusy):
+        complete(MSG, providers=providers(gem, groq))
+
+
+def test_structured_output_is_validated():
+    class Fit(BaseModel):
+        score: int
+        reasons: list[str]
+
+    gem = FakeClient('{"score": 82, "reasons": ["Uses FastAPI"]}')
+    r = complete(MSG, response_model=Fit, providers=providers(gem, FakeClient()))
+    assert r.parsed == Fit(score=82, reasons=["Uses FastAPI"])
+    assert gem.last_kwargs["response_format"]["type"] == "json_schema"
+
+
+def test_tools_and_response_model_together_rejected():
+    class X(BaseModel):
+        a: int
+
+    with pytest.raises(ValueError):
+        complete(MSG, tools=[{"type": "function"}], response_model=X,
+                 providers=providers(FakeClient(), FakeClient()))
