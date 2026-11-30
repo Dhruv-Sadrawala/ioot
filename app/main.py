@@ -24,7 +24,8 @@ from app.tools import find_matches
 
 app = FastAPI(title="ioot — job matches with reasons")
 STATIC = Path(__file__).parent / "static"
-MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+# Vercel rejects request bodies over 4.5 MB before our code runs; stay under it.
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 app.mount("/static", StaticFiles(directory=STATIC), name="static")  # css and fonts
 
 
@@ -71,7 +72,7 @@ def breaks_never(title: str, words: list[str]) -> bool:
 def read_resume(resume: UploadFile) -> bytes:
     data = resume.file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(400, "That file is over 5 MB. Please upload a smaller PDF.")
+        raise HTTPException(400, "That file is over 4 MB. Please upload a smaller PDF.")
     if not data.startswith(b"%PDF"):
         raise HTTPException(400, "Please upload a PDF.")
     return data

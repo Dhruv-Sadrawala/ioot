@@ -1,0 +1,10 @@
+# Not needed at runtime: keep the serverless bundle small.
+tests/
+evals/
+chat.py
+Dockerfile
+docker-compose.yml
+requirements-dev.txt
+.venv/
+.omc/
+.claude/
