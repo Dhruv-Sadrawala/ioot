@@ -14,6 +14,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.db import connect
 from app.llm import AllProvidersBusy
@@ -24,6 +25,7 @@ from app.tools import find_matches
 app = FastAPI(title="ioot — job matches with reasons")
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+app.mount("/static", StaticFiles(directory=STATIC), name="static")  # fonts
 
 
 @app.get("/", include_in_schema=False)
