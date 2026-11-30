@@ -2,8 +2,9 @@
 
     resume.pdf ──pypdf──► plain text ──LLM (structured output)──► Profile ──► request text
 
-Privacy: the resume text is sent to the LLM provider to build the Profile, and is
-not stored. The Profile deliberately has no name, email or phone: matching
+Privacy: ioot doesn't save the resume, but its text is sent to the LLM provider
+(Gemini, or Groq on failover) to build the Profile, and Gemini's free tier may
+use inputs to improve Google's products. The /try page says so. The Profile deliberately has no name, email or phone: matching
 doesn't need them.
 
 Run the tests:  .venv/bin/pytest tests/test_resume.py -q

@@ -6,6 +6,3 @@ __pycache__/
 .omc/
 evals/last_run.log
 .claude/
-# Licensed Creattie animation: one-seat licence, may not be distributed as a
-# standalone file, so it must never be committed to the public repo.
-app/static/hero.json

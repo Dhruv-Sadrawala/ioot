@@ -9,14 +9,14 @@
 <link rel="stylesheet" href="/static/base.css">
 <script src="/static/theme.js"></script>
 <style>
-  section { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  section { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 
   /* Hero: text left, product shot right */
-  .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.05fr 1fr;
-          gap: 48px; align-items: center; padding-top: 72px; padding-bottom: 96px; }
+  .hero { position: relative; isolation: isolate; display: grid; grid-template-columns: 1.3fr 1fr;
+          gap: 40px; align-items: center; padding-top: 72px; padding-bottom: 96px; }
   .hero .wave-backdrop { inset: -40px -30vw -60px 30%; }
   .hero .wave-glow { inset: -80px -20vw -40px 20%; }
-  h1 { font-size: clamp(42px, 6.2vw, 68px); font-weight: 600; line-height: 1.02; letter-spacing: -0.04em; margin: 0; }
+  h1 { font-size: clamp(40px, 4.6vw, 58px); font-weight: 600; line-height: 1.04; letter-spacing: -0.04em; margin: 0; text-wrap: balance; }
   h1 .soft { color: var(--muted); }
   .lede { margin: 22px 0 0; max-width: 40ch; font-size: 18px; line-height: 1.6; color: var(--muted); }
   .cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 30px; }
@@ -87,7 +87,7 @@
         Every reason is quoted from the posting and checked, so nothing is made up.</p>
       <div class="cta-row">
         <a class="btn" href="/try">Try it with your resume <span aria-hidden="true">→</span></a>
-        <span class="cta-note">Free · no sign-up · your resume isn't stored</span>
+        <span class="cta-note">Free · no sign-up · <a href="/try#privacy">what happens to your resume</a></span>
       </div>
     </div>
 

@@ -31,15 +31,27 @@
 * { box-sizing: border-box; }
 html { overflow-x: clip; }
 body {
-  margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink); line-height: 1.5;
   font-family: "Geist", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   font-feature-settings: "ss01"; -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
+/* Pages fill the window; the footer sits at the bottom even on short pages. */
+body > main { flex: 1 0 auto; width: 100%; }
+body > nav, body > footer { width: 100%; }
+
+/* Full-width decoration behind the top of a page. It spans the whole window and
+   fades out on every side, so it never ends in a hard edge on wide screens. */
+.page-decor { position: absolute; top: 0; left: 0; right: 0; height: 620px; z-index: -1;
+              pointer-events: none; overflow: hidden;
+              -webkit-mask-image: linear-gradient(#000 40%, transparent);
+                      mask-image: linear-gradient(#000 40%, transparent); }
+.page-decor .wave-glow, .page-decor .wave-backdrop { inset: 0; }
 
 /* Top bar */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 12px;
-       max-width: 1080px; margin: 0 auto; padding: 20px 20px 0; }
+       max-width: 1180px; margin: 0 auto; padding: 20px 20px 0; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600;
          letter-spacing: -0.01em; text-decoration: none; }
 .brand-dot { width: 28px; height: 28px; border-radius: 999px; background: var(--accent);
@@ -142,8 +154,9 @@ a { color: inherit; }
   background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
-.footer { max-width: 1080px; margin: 0 auto; padding: 40px 20px 48px; color: var(--muted);
+.footer { max-width: 1180px; margin: 0 auto; padding: 40px 20px 32px; color: var(--muted);
           font-size: 12.5px; line-height: 1.6; }
+.footer a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
