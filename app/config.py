@@ -7,6 +7,8 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://ioot:ioot@localhost:5432/ioot"
     gemini_api_key: str = ""
     groq_api_key: str = ""
+    cf_account_id: str = ""
+    cf_api_token: str = ""
 
     # Change models in one place.
     # Chat: Gemini first, Groq when Gemini is rate-limited (see app/llm.py).
@@ -15,9 +17,10 @@ class Settings(BaseSettings):
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta/openai/"
     groq_base_url: str = "https://api.groq.com/openai/v1"
 
-    # Embeddings: Gemini only. Never mix models in one index.
-    embedding_model: str = "gemini-embedding-001"
-    embedding_dim: int = 768
+    # Embeddings: Cloudflare Workers AI only (see app/embeddings.py).
+    # Never mix models in one index; changing this means re-embedding every job.
+    embedding_model: str = "@cf/baai/bge-m3"
+    embedding_dim: int = 1024
 
 
 settings = Settings()

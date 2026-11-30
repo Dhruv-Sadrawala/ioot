@@ -19,12 +19,12 @@ CREATE TABLE IF NOT EXISTS jobs (
     fetched_at   timestamptz NOT NULL DEFAULT now(),
     active       boolean NOT NULL DEFAULT true,   -- false once the job disappears from its source
     content_hash text NOT NULL,             -- re-embed only when the posting text changes
-    embedding    vector(768),
+    embedding    vector(1024),
     -- Keyword side of hybrid search; title weighted above description.
     search_tsv   tsvector GENERATED ALWAYS AS (
-        setweight(to_tsvector('simple', coalesce(title, '')), 'A') ||
-        setweight(to_tsvector('simple', tags_to_text(tags)), 'B') ||
-        setweight(to_tsvector('simple', coalesce(description, '')), 'C')
+        setweight(to_tsvector('english', coalesce(title, '')), 'A') ||
+        setweight(to_tsvector('english', tags_to_text(tags)), 'B') ||
+        setweight(to_tsvector('english', coalesce(description, '')), 'C')
     ) STORED
 );
 
