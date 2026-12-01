@@ -53,9 +53,10 @@ def build_providers() -> list[Provider]:
         providers.append(Provider(
             "gemini",
             # No SDK retries: on a 429 we move to Groq at once instead of waiting.
-            # Short timeout: a hung free-tier call should fail over, not stall for a minute.
+            # Short timeout: it normally answers in 1-8 s; slower means it's struggling,
+            # and failing over beats making the visitor wait.
             openai.OpenAI(api_key=settings.gemini_api_key, base_url=settings.gemini_base_url,
-                          max_retries=0, timeout=20),
+                          max_retries=0, timeout=12),
             settings.chat_model,
         ))
     if settings.groq_api_key:
@@ -85,6 +86,15 @@ def _should_fail_over(e: Exception) -> bool:
     if isinstance(e, (openai.APITimeoutError, openai.APIConnectionError)):
         return True
     return isinstance(e, openai.APIStatusError) and e.status_code in FAILOVER_STATUS | BAD_KEY_STATUS
+
+
+def _is_bad_json_error(e: Exception) -> bool:
+    """Groq rejects its own reply with 400 "Failed to generate JSON" when it misses
+    our schema. That's a 'try again', not a bad request on our side."""
+    if not isinstance(e, openai.BadRequestError):
+        return False
+    text = f"{e} {getattr(e, 'body', '')}"
+    return "json_validate_failed" in text or "Failed to generate JSON" in text
 
 
 def strip_provider_extras(messages: list[dict]) -> list[dict]:
@@ -128,39 +138,50 @@ def complete(
 
     skipped: list[str] = []
     last_error: Exception | None = None
+    # Structured output gets one retry on the same provider: models (and Groq's
+    # server-side JSON check) sometimes miss the schema at random, and a second
+    # try usually works. Outages and rejected keys move straight to the next one.
+    attempts = 2 if response_model else 1
     for p in providers if providers is not None else _get_providers():
         if time.monotonic() < p.cooldown_until:
             skipped.append(f"{p.name} (cooling down)")
             continue
-        try:
-            msgs = messages if p.name == "gemini" else strip_provider_extras(messages)
-            resp = p.client.chat.completions.create(model=p.model, **{**kwargs, "messages": msgs})
-        except Exception as e:
-            if not _should_fail_over(e):
-                raise
-            if getattr(e, "status_code", None) in BAD_KEY_STATUS:
-                print(f"CHECK THIS KEY: {p.name} rejected our API key ({e.status_code}); "
-                      f"trying the next provider.", flush=True)
-            p.cooldown_until = time.monotonic() + COOLDOWN_SECONDS
-            skipped.append(f"{p.name} ({type(e).__name__})")
-            last_error = e
-            continue
-
-        message = resp.choices[0].message if resp.choices else None
-        if message is None:
-            skipped.append(f"{p.name} (empty reply)")
-            continue
-        parsed = None
-        if response_model:
-            # A reply that isn't valid JSON in our shape is as useless as no reply:
-            # try the next provider instead of crashing the request.
+        msgs = messages if p.name == "gemini" else strip_provider_extras(messages)
+        for attempt in range(attempts):
+            last_try = attempt + 1 == attempts
             try:
-                parsed = response_model.model_validate_json(message.content or "")
-            except ValidationError as e:
-                skipped.append(f"{p.name} (bad structured output)")
+                resp = p.client.chat.completions.create(model=p.model, **{**kwargs, "messages": msgs})
+            except Exception as e:
                 last_error = e
-                continue
-        return LLMResult(p.name, p.model, message, parsed, skipped)
+                if _is_bad_json_error(e):
+                    if not last_try:
+                        continue
+                    skipped.append(f"{p.name} (bad structured output)")
+                    break
+                if not _should_fail_over(e):
+                    raise
+                if getattr(e, "status_code", None) in BAD_KEY_STATUS:
+                    print(f"CHECK THIS KEY: {p.name} rejected our API key ({e.status_code}); "
+                          f"trying the next provider.", flush=True)
+                p.cooldown_until = time.monotonic() + COOLDOWN_SECONDS
+                skipped.append(f"{p.name} ({type(e).__name__})")
+                break
+
+            message = resp.choices[0].message if resp.choices else None
+            if message is None:
+                skipped.append(f"{p.name} (empty reply)")
+                break
+            parsed = None
+            if response_model:
+                try:
+                    parsed = response_model.model_validate_json(message.content or "")
+                except ValidationError as e:
+                    last_error = e
+                    if not last_try:
+                        continue
+                    skipped.append(f"{p.name} (bad structured output)")
+                    break
+            return LLMResult(p.name, p.model, message, parsed, skipped)
 
     raise AllProvidersBusy(f"No provider available: {', '.join(skipped)}") from last_error
 

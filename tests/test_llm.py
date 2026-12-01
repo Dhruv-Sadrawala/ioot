@@ -143,3 +143,47 @@ def test_bad_keys_everywhere_is_all_busy_not_a_crash():
     gem, groq = FakeClient(error=status_error(503)), FakeClient(error=status_error(401))
     with pytest.raises(AllProvidersBusy):
         complete(MSG, providers=providers(gem, groq))
+
+
+class FlakyClient(FakeClient):
+    """Fails with the given errors first, then replies with `content`."""
+    def __init__(self, content, errors):
+        super().__init__(content)
+        self.errors = list(errors)
+
+    def create(self, **kwargs):
+        if self.errors:
+            self.calls += 1
+            raise self.errors.pop(0)
+        return super().create(**kwargs)
+
+
+def groq_json_error():
+    resp = httpx.Response(400, request=httpx.Request("POST", "https://example.test"))
+    return openai.BadRequestError("Error code: 400 - Failed to generate JSON. Please adjust your prompt.",
+                                  response=resp, body={"error": {"code": "json_validate_failed"}})
+
+
+def test_groq_json_failure_is_retried_on_same_provider():
+    class Fit(BaseModel):
+        score: int
+
+    groq = FlakyClient('{"score": 4}', [groq_json_error()])
+    r = complete(MSG, response_model=Fit, providers=[Provider("groq", groq, "q")])
+    assert r.parsed == Fit(score=4) and groq.calls == 2
+
+
+def test_groq_json_failure_twice_moves_on():
+    class Fit(BaseModel):
+        score: int
+
+    gem = FlakyClient("", [groq_json_error(), groq_json_error()])
+    groq = FakeClient('{"score": 9}')
+    r = complete(MSG, response_model=Fit, providers=providers(gem, groq))
+    assert r.provider == "groq" and r.skipped == ["gemini (bad structured output)"]
+
+
+def test_plain_bad_request_still_raises():
+    """A 400 that isn't Groq's JSON check means our request is wrong: don't hide it."""
+    with pytest.raises(openai.APIStatusError):
+        complete(MSG, providers=providers(FakeClient(error=status_error(400)), FakeClient()))
