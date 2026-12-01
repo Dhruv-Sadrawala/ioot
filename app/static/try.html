@@ -68,6 +68,9 @@
   .profile { margin-top: 18px; padding: 22px 24px; }
   .profile .big { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 6px 0 2px; }
   .profile .sub2 { color: rgb(255 255 255 / 0.78); font-size: 15px; }
+  .profile .sub2.strong { color: #fff; font-weight: 600; }
+  .profile .sub2.faint { color: rgb(255 255 255 / 0.62); font-size: 13.5px; margin-top: 2px; }
+  .summary { margin: 20px 6px 0; color: var(--muted); font-size: 15px; }
   .profile .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
   .apply { display: inline-flex; align-items: center; height: 40px; margin-top: 8px; padding: 0 16px; border-radius: 999px;
            background: var(--accent); color: var(--accent-ink); font-size: 14px; font-weight: 600; text-decoration: none; }
@@ -159,12 +162,25 @@
     $(input).addEventListener("blur", () => { if (!$(input).value.trim()) $(chip).classList.remove("open"); });
   });
 
-  function renderProfile(p) {
+  // 0.5 -> "0.5 yrs", 1 -> "1 yr", 2 -> "2 yrs"
+  function years(n) {
+    const v = Math.round(n * 10) / 10;
+    return `${v} ${v === 1 ? "yr" : "yrs"}`;
+  }
+
+  function renderProfile(p, searchingFor) {
     const box = el("div", undefined, "cobalt profile");
     const level = p.experience_level.charAt(0).toUpperCase() + p.experience_level.slice(1);
+    const roles = p.target_roles.slice(0, 3).join(", ");
     box.append(el("div", "What we read from your resume", "kicker"),
-               el("div", `${level} · ${p.years_experience} yrs`, "big"),
-               el("div", `Looking at ${p.target_roles.slice(0, 3).join(", ")}`, "sub2"));
+               el("div", `${level} · ${years(p.years_experience)}`, "big"));
+    if (searchingFor) {
+      // What we searched for comes first, so the card never contradicts the request.
+      box.append(el("div", `Searching for ${searchingFor}`, "sub2 strong"),
+                 el("div", `Your resume points to ${roles}`, "sub2 faint"));
+    } else {
+      box.append(el("div", `Looking at ${roles}`, "sub2"));
+    }
     const chips = el("div", undefined, "chips");
     p.skills.slice(0, 8).forEach((s) => chips.append(el("span", s, "chip")));
     box.append(chips);
@@ -230,14 +246,14 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || "Something went wrong. Please try again.");
       results.replaceChildren();
-      if (data.profile) results.append(renderProfile(data.profile));
-      if (!data.matches.length) {
-        status.textContent = data.warning || "No good matches today. Try a broader role, or fewer 'never' words.";
-      } else {
-        status.textContent = `${data.matches.length} matches, best first.` +
+      status.textContent = "";
+      if (data.profile) results.append(renderProfile(data.profile, data.searching_for));
+      const summary = !data.matches.length
+        ? (data.warning || "No good matches today. Try a broader role, or fewer 'never' words.")
+        : `${data.matches.length} ${data.matches.length === 1 ? "match" : "matches"}, best first.` +
           (data.removed_by_never ? ` Removed ${data.removed_by_never} that hit your "never" list.` : "");
-        data.matches.forEach((m) => results.append(renderCard(m)));
-      }
+      results.append(el("p", summary, "summary"));
+      data.matches.forEach((m) => results.append(renderCard(m)));
     } catch (err) {
       results.replaceChildren();
       status.className = "error";

@@ -182,6 +182,9 @@ def match(
     kept = [m for m in matches if not breaks_never(m["title"], never_words)]
     return {
         "profile": profile.model_dump() if profile else None,
+        # The role the visitor asked for, when it overrode the resume's roles; the
+        # page shows it so the profile card doesn't contradict the request.
+        "searching_for": role or None,
         "matches": kept,
         "removed_by_never": len(matches) - len(kept),
         "checks": result.get("checks", {}),

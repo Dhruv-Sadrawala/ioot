@@ -60,6 +60,8 @@ def test_role_field_drives_the_search(calls):
     client.post("/api/match", data={"about": "backend dev", "role": "sales executive"})
     assert calls["query"] == "sales executive"
     assert "Wants sales executive roles only." in calls["request"]
+    r = client.post("/api/match", data={"about": "backend dev", "role": "sales executive"})
+    assert r.json()["searching_for"] == "sales executive"
 
 
 def test_resume_upload_builds_profile_and_query(calls):
