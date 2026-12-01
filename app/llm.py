@@ -21,6 +21,9 @@ from app.config import settings
 COOLDOWN_SECONDS = 60
 # Errors that mean "try the other provider", not "your request is wrong".
 FAILOVER_STATUS = {429, 500, 502, 503, 504}
+# A rejected key (401/403) on one provider shouldn't take the site down while the
+# other provider works, but it's a configuration mistake, so it's logged loudly.
+BAD_KEY_STATUS = {401, 403}
 
 
 @dataclass
@@ -81,7 +84,7 @@ def _get_providers() -> list[Provider]:
 def _should_fail_over(e: Exception) -> bool:
     if isinstance(e, (openai.APITimeoutError, openai.APIConnectionError)):
         return True
-    return isinstance(e, openai.APIStatusError) and e.status_code in FAILOVER_STATUS
+    return isinstance(e, openai.APIStatusError) and e.status_code in FAILOVER_STATUS | BAD_KEY_STATUS
 
 
 def strip_provider_extras(messages: list[dict]) -> list[dict]:
@@ -135,6 +138,9 @@ def complete(
         except Exception as e:
             if not _should_fail_over(e):
                 raise
+            if getattr(e, "status_code", None) in BAD_KEY_STATUS:
+                print(f"CHECK THIS KEY: {p.name} rejected our API key ({e.status_code}); "
+                      f"trying the next provider.", flush=True)
             p.cooldown_until = time.monotonic() + COOLDOWN_SECONDS
             skipped.append(f"{p.name} ({type(e).__name__})")
             last_error = e

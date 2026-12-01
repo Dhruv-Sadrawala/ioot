@@ -130,3 +130,16 @@ def test_bad_output_everywhere_is_all_busy():
 
     with pytest.raises(AllProvidersBusy):
         complete(MSG, response_model=Fit, providers=providers(FakeClient("x"), FakeClient("y")))
+
+
+def test_rejected_key_fails_over_and_is_logged(capsys):
+    gem, groq = FakeClient(error=status_error(401)), FakeClient("from groq")
+    r = complete(MSG, providers=providers(gem, groq))
+    assert r.provider == "groq"
+    assert "CHECK THIS KEY: gemini" in capsys.readouterr().out
+
+
+def test_bad_keys_everywhere_is_all_busy_not_a_crash():
+    gem, groq = FakeClient(error=status_error(503)), FakeClient(error=status_error(401))
+    with pytest.raises(AllProvidersBusy):
+        complete(MSG, providers=providers(gem, groq))
