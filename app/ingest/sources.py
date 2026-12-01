@@ -55,15 +55,33 @@ def fetch_remotive(client: httpx.Client) -> list[Job]:
     ]
 
 
+def get_page(client: httpx.Client, url: str, params: dict, attempts: int = 4) -> dict:
+    """GET a JSON page, retrying rate limits and server errors with backoff.
+    Raises if it still fails, so a partial fetch is never mistaken for a full one."""
+    for attempt in range(attempts):
+        resp = client.get(url, params=params)
+        if resp.status_code == 429 or resp.status_code >= 500:
+            if attempt == attempts - 1:
+                resp.raise_for_status()
+            wait = int(resp.headers.get("retry-after", 0) or 0) or 5 * 2 ** attempt
+            time.sleep(min(wait, 60))
+            continue
+        resp.raise_for_status()
+        return resp.json()
+    raise RuntimeError("unreachable")
+
+
 def fetch_himalayas(client: httpx.Client, country: str = "India", max_pages: int = 100) -> list[Job]:
     """Remote jobs open to candidates in `country` (20 per page, page-numbered)."""
     jobs = []
     for page_no in range(1, max_pages + 1):
-        page = client.get(
-            "https://himalayas.app/jobs/api/search",
-            params={"country": country, "page": page_no},
-        ).json()
-        batch = page.get("jobs", [])
+        page = get_page(client, "https://himalayas.app/jobs/api/search",
+                        {"country": country, "page": page_no})
+        if "jobs" not in page:
+            # An error body isn't "the last page". Stopping here would look like a
+            # complete fetch and retire every job we didn't reach.
+            raise RuntimeError(f"himalayas page {page_no}: unexpected response {str(page)[:120]}")
+        batch = page["jobs"]
         for j in batch:
             restrictions = j.get("locationRestrictions") or []
             jobs.append(Job(

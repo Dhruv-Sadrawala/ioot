@@ -22,32 +22,53 @@ ON CONFLICT (id) DO UPDATE SET
 """
 
 
+# If a run sees far fewer jobs than are active now, the fetch was probably partial
+# (rate limit, API hiccup), not a mass delisting: keep yesterday's jobs active.
+MIN_SHARE_TO_RETIRE = 0.7
+
+
+def should_retire(fetched: int, active_now: int) -> bool:
+    return active_now == 0 or fetched >= MIN_SHARE_TO_RETIRE * active_now
+
+
 def save(source: str, jobs: list[Job]) -> None:
     with connect() as conn:
         with conn.cursor() as cur:
+            active_now = cur.execute(
+                "SELECT count(*) FROM jobs WHERE source = %s AND active", (source,)
+            ).fetchone()[0]
             cur.executemany(UPSERT, [vars(j) for j in jobs])
-            # Anything from this source we didn't see today is no longer listed.
-            cur.execute(
-                "UPDATE jobs SET active = false WHERE source = %s AND NOT (id = ANY(%s))",
-                (source, [j.id for j in jobs]),
-            )
+            if should_retire(len(jobs), active_now):
+                # Anything from this source we didn't see today is no longer listed.
+                cur.execute(
+                    "UPDATE jobs SET active = false WHERE source = %s AND NOT (id = ANY(%s))",
+                    (source, [j.id for j in jobs]),
+                )
+            else:
+                print(f"{source}: fetched {len(jobs)} but {active_now} are active; "
+                      f"looks partial, so nothing was retired")
         conn.commit()
 
 
-def main() -> None:
+def main() -> int:
+    """Returns the number of sources that failed (the exit code), so a scheduled run
+    goes red instead of quietly succeeding with stale data."""
     init_schema()
+    failed = 0
     with httpx.Client(timeout=30, headers={"User-Agent": "ioot-job-matcher"}) as client:
         for name, fetch in SOURCES.items():
             try:
                 jobs = fetch(client)
             except Exception as e:  # one broken source shouldn't stop the others
                 print(f"{name}: failed ({e})")
+                failed += 1
                 continue
             # Same job can appear twice in a feed; keep the last copy.
             jobs = list({j.id: j for j in jobs}.values())
             save(name, jobs)
             print(f"{name}: {len(jobs)} jobs")
+    return failed
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

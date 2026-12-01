@@ -75,3 +75,26 @@ def test_embed_in_halves_splits_oversized_batches(monkeypatch):
     out = e.embed_in_halves(["a", "bb", "ccc", "dddd", "eeeee"])
     assert [float(v[0]) for v in out] == [1, 2, 3, 4, 5]  # order preserved
     assert calls[0] == 5
+
+
+def test_partial_fetch_does_not_retire_jobs():
+    from app.ingest.run import should_retire
+    assert should_retire(1800, 1874)        # normal day-to-day churn
+    assert not should_retire(1121, 1874)    # the partial fetch seen in production
+    assert should_retire(5, 0)              # first ever import
+
+
+def test_error_page_is_not_mistaken_for_the_last_page(monkeypatch):
+    import httpx, pytest
+    from app.ingest import sources
+    monkeypatch.setattr(sources.time, "sleep", lambda s: None)
+    calls = []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(429, json={"error": "slow down"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises(httpx.HTTPStatusError):
+        sources.fetch_himalayas(client, max_pages=3)
+    assert len(calls) == 4  # retried before giving up

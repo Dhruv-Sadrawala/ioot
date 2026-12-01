@@ -8,3 +8,5 @@ requirements-dev.txt
 .venv/
 .omc/
 .claude/
+docs/
+README.md
