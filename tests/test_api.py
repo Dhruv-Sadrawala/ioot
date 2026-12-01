@@ -120,3 +120,12 @@ def test_health_is_reachable(monkeypatch):
     monkeypatch.setattr(main, "connect", lambda: FakeConn())
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["jobs"] == 3
+
+
+def test_unexpected_errors_return_a_clear_message(monkeypatch, capsys):
+    def boom(*a, **k):
+        raise TypeError("something odd")
+    monkeypatch.setattr(main, "find_matches", boom)
+    r = TestClient(main.app, raise_server_exceptions=False).post("/api/match", data={"about": "python"})
+    assert r.status_code == 500 and "try again" in r.json()["detail"]
+    assert "TypeError: something odd" in capsys.readouterr().out  # full error reaches the log

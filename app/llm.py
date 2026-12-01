@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass, field
 
 import openai
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from app.config import settings
 
@@ -140,8 +140,20 @@ def complete(
             last_error = e
             continue
 
-        message = resp.choices[0].message
-        parsed = response_model.model_validate_json(message.content) if response_model else None
+        message = resp.choices[0].message if resp.choices else None
+        if message is None:
+            skipped.append(f"{p.name} (empty reply)")
+            continue
+        parsed = None
+        if response_model:
+            # A reply that isn't valid JSON in our shape is as useless as no reply:
+            # try the next provider instead of crashing the request.
+            try:
+                parsed = response_model.model_validate_json(message.content or "")
+            except ValidationError as e:
+                skipped.append(f"{p.name} (bad structured output)")
+                last_error = e
+                continue
         return LLMResult(p.name, p.model, message, parsed, skipped)
 
     raise AllProvidersBusy(f"No provider available: {', '.join(skipped)}") from last_error

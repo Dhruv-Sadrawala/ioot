@@ -10,10 +10,11 @@ Flow: resume -> Profile (1 LLM call) -> find_matches: hybrid search + ranker (1 
       -> drop anything whose title hits a "never" word -> JSON for the page.
 """
 import re
+import traceback
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
@@ -25,6 +26,16 @@ from app.search import Mode, search
 from app.tools import find_matches
 
 app = FastAPI(title="ioot — job matches with reasons")
+
+
+@app.exception_handler(Exception)
+async def unexpected_error(request, exc):
+    """Last-resort handler: write the full error to the server log (Vercel's
+    Runtime Logs) and give the visitor a clear message, not a bare 500 page."""
+    print(f"Unhandled error on {request.method} {request.url.path}:\n"
+          + "".join(traceback.format_exception(exc)), flush=True)
+    return JSONResponse(status_code=500, content={
+        "detail": "Something went wrong on our side. Please try again in a minute."})
 STATIC = Path(__file__).parent / "static"
 # Vercel rejects request bodies over 4.5 MB before our code runs; stay under it.
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024

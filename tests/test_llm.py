@@ -102,3 +102,31 @@ def test_gemini_thought_signature_kept_for_gemini_stripped_for_groq():
     complete(convo, providers=[Provider("groq", groq, "q")])
     assert "extra_content" not in groq.last_kwargs["messages"][0]["tool_calls"][0]
     assert "extra_content" in convo[0]["tool_calls"][0]  # caller's copy untouched
+
+
+def test_bad_structured_output_fails_over_to_next_provider():
+    class Fit(BaseModel):
+        score: int
+
+    gem = FakeClient("not json at all")
+    groq = FakeClient('{"score": 7}')
+    r = complete(MSG, response_model=Fit, providers=providers(gem, groq))
+    assert r.provider == "groq" and r.parsed == Fit(score=7)
+    assert r.skipped == ["gemini (bad structured output)"]
+
+
+def test_empty_content_fails_over_too():
+    class Fit(BaseModel):
+        score: int
+
+    gem = FakeClient(None)
+    r = complete(MSG, response_model=Fit, providers=providers(gem, FakeClient('{"score": 1}')))
+    assert r.provider == "groq"
+
+
+def test_bad_output_everywhere_is_all_busy():
+    class Fit(BaseModel):
+        score: int
+
+    with pytest.raises(AllProvidersBusy):
+        complete(MSG, response_model=Fit, providers=providers(FakeClient("x"), FakeClient("y")))
