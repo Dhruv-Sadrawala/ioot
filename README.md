@@ -6,7 +6,7 @@ Upload a resume (or describe yourself in a line). ioot reads today's remote jobs
 candidates in India, picks the five that fit, and explains why. Every reason quotes the
 posting, and every quote is checked against it before you see it.
 
-**Live:** [ioot.vercel.app](https://ioot.vercel.app)
+**Live:** [ioot.dhruvsadrawala.in](https://ioot.dhruvsadrawala.in)
 
 ![ioot landing page](docs/landing.png)
 
@@ -145,7 +145,7 @@ tests/         unit tests with fake LLMs
   bad days. When both struggle, searches are slow or return a "try again".
 - Evals use title rules, which can't judge fit quality and miss unusual titles.
 - Resume text is sent to third-party AI services to be read; ioot itself doesn't store
-  it. See [/privacy](https://ioot.vercel.app/privacy).
+  it. See [/privacy](https://ioot.dhruvsadrawala.in/privacy).
 
 Jobs data from [Himalayas](https://himalayas.app) and [Remotive](https://remotive.com).
 
